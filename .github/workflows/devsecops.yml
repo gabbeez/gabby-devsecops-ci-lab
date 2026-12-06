@@ -1,0 +1,29 @@
+name: DevSecOps CI Security Gate
+on:
+  push:
+    branches: ["main"]
+jobs:
+  security-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: 1. Gitleaks Secret Scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 2. Checkov IaC Scan (Terraform + Kubernetes)
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: .
+          framework: terraform,kubernetes
+          soft_fail: true
+
+      - name: 3. Trivy Container Image Scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: "traefik/whoami:v1.10.3"
+          severity: "HIGH,CRITICAL"
+          ignore-unfixed: true

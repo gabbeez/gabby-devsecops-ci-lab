@@ -1,0 +1,16 @@
+---
+- name: Configure Web Server with NGINX
+  hosts: all
+  become: true
+  tasks:
+    - name: Install NGINX web server
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Ensure NGINX service is started and enabled
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
